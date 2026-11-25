@@ -16,7 +16,8 @@ REGEX_PATTERNS = {
 print("[*] Carregando modelo BERTimbau NER...")
 ner_pipeline = pipeline(
     "ner",
-    model="neuralmind/bert-base-portuguese-cased"
+    model="liaad/NER_harem_bert-base-portuguese-cased",
+    aggregation_strategy="simple"
 )
 
 
