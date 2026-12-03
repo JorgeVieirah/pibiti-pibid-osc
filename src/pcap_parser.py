@@ -103,7 +103,7 @@ def anonimizar_payload_texto(payload_str: str) -> str:
             valor = ent["valor"]
             tipo = ent["tipo"]
 
-            if tipo in ENTIDADES_VALIDAS and len(valor) > 2:
+            if tipo in ENTIDADES_VALIDAS and len(valor) > 2 and re.search(r"[^\W\d_]", valor):
                 if not any(tag in valor for tag in tags_ignoradas):
                     texto_anonimizado = re.sub(rf"\b{re.escape(valor)}\b", f"[MASCARADO: {tipo}]", texto_anonimizado)
     except Exception:
