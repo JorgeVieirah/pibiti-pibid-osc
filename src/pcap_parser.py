@@ -9,7 +9,7 @@ from transformers import pipeline
 REGEX_PATTERNS = {
     "CPF": r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b",
     "EMAIL": r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b",
-    "TELEFONE": r"\b(?:\+55\s?)?(?:\(?\d{2}\)?\s?)?(?:9\d{4}|\d{4})[-\s]?\d{4}\b"
+    "TELEFONE": r"(?<!\w)(?:(?:\+55\s?)?(?:\(\d{2}\)\s?|\d{2}\s)(?:9\d{4}|\d{4})[-\s]?\d{4}|(?:9\d{4}|\d{4})-\d{4})(?!\w)"
 }
 
 # 2. Inicialização do modelo BERTimbau NER (Carregado apenas uma vez)
