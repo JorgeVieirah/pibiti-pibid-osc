@@ -97,7 +97,7 @@ def anonimizar_payload_texto(payload_str: str) -> str:
         entidades_recompostas = unificar_subtokens(ner_results)
 
         ENTIDADES_VALIDAS = {"PER", "LOC", "ORG", "PESSOA", "LOCAL", "ORGANIZACAO"}
-        tags_ignoradas = ["[MASCARADO:", "CPF", "EMAIL", "TELEFONE"]
+        tags_ignoradas = ["MASCARADO", "CPF", "EMAIL", "TELEFONE"]
 
         for ent in entidades_recompostas:
             valor = ent["valor"]
