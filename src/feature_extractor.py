@@ -5,20 +5,13 @@ import re
 from typing import List, Dict, Any
 from scapy.all import rdpcap, IP, TCP, UDP, Raw
 
-# Padrões de Regex para sinalizar a presença de PII no payload
-REGEX_PATTERNS = {
-    "CPF": r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b",
-    "EMAIL": r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b",
-    "TELEFONE": r"\b(?:\+55\s?)?(?:\(?\d{2}\)?\s?)?(?:9\d{4}|\d{4})[-\s]?\d{4}\b"
-}
+try:
+    from src.pii_regex import contem_pii
+except ModuleNotFoundError:
+    from pii_regex import contem_pii
 
 
-def contem_pii(payload_text: str) -> int:
-    """Retorna 1 se o payload contiver alguma PII estruturada, caso contrário 0."""
-    for pattern in REGEX_PATTERNS.values():
-        if re.search(pattern, payload_text):
-            return 1
-    return 0
+
 
 
 def extrair_features_pcap(caminho_pcap: str) -> List[Dict[str, Any]]:
