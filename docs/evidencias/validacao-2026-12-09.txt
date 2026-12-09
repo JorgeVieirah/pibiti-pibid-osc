@@ -1,0 +1,148 @@
+=== EVIDENCIA DE VALIDACAO DO MASCARAMENTO E DO DATASET ===
+Data/hora : 2026-12-09 11:47:13 -04
+Commit    : 8ac035ad2d1d963d248db6afa74aa88a8660c783
+Alteracoes nao comitadas: nenhuma
+Python    : Python 3.11.15
+Pacotes   :
+   Faker==40.69.0
+   numpy==2.4.6
+   scapy==2.8.0
+   torch==2.14.0
+   transformers==5.17.0
+Modelo NER: liaad/NER_harem_bert-base-portuguese-cased (aggregation_strategy=simple)
+Sementes  : Faker.seed e random.seed fixas nos scripts de scripts/ e tests/
+
+--- tests/teste_regex.py ---
+[*] Carregando modelo BERTimbau NER...
+OK    CPF formatado
+       entrada : CPF 123.456.789-09
+       saída   : CPF [MASCARADO: CPF]
+OK    CPF sem pontuação
+       entrada : CPF 12345678909
+       saída   : CPF [MASCARADO: CPF]
+OK    11 dígitos que não é CPF
+       entrada : Pedido número 20261116123
+       saída   : Pedido número 20261116123
+OK    Telefone (DDD) com parênteses
+       entrada : tel (92) 99123-4567
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Telefone DDD sem parênteses
+       entrada : tel 92 99123-4567
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Telefone com +55
+       entrada : tel +55 92 99123-4567
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Telefone fixo
+       entrada : tel (92) 3234-5678
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Data ISO
+       entrada : data 2026-11-16
+       saída   : data 2026-11-16
+OK    Porta e status
+       entrada : porta 8080 status 200
+       saída   : porta 8080 status 200
+OK    Endereço IP
+       entrada : ip 192.168.0.10
+       saída   : ip 192.168.0.10
+OK    Número qualquer de 8 dígitos
+       entrada : protocolo 12345678
+       saída   : protocolo 12345678
+OK    Telefone sem DDD com traço
+       entrada : tel 99123-4567
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Telefone (DDD) sem separador
+       entrada : tel (92)991234567
+       saída   : tel [MASCARADO: TELEFONE]
+OK    Dois números de 4 dígitos
+       entrada : anos 2026 2027
+       saída   : anos 2026 2027
+OK    Timestamp de 10 dígitos
+       entrada : ts 1700000000
+       saída   : ts 1700000000
+
+--- tests/teste_has_pii.py ---
+OK    CPF formatado -> 1
+OK    11 dígitos válidos -> 1
+OK    11 dígitos qualquer -> 0
+OK    Telefone com DDD -> 1
+OK    8 dígitos qualquer -> 0
+OK    E-mail -> 1
+OK    Texto limpo -> 0
+
+--- tests/medir_regex.py (1000 amostras por tipo) ---
+[*] Carregando modelo BERTimbau NER...
+
+CPF: 1000/1000 mascarados por inteiro
+
+TELEFONE: 969/1000 mascarados por inteiro
+   falhou   31x  formato: 9999 999 9999
+
+EMAIL: 1000/1000 mascarados por inteiro
+
+--- tests/medir_nomes.py (300 nomes, 100 textos limpos) ---
+[*] Carregando modelo BERTimbau NER...
+=== NOMES ===
+
+formulario: mascarado por inteiro: 75
+
+frase: mascarado por inteiro: 75
+
+json: mascarado por inteiro: 75
+
+saudacao: mascarado por inteiro: 75
+
+TOTAL (300): {'mascarado por inteiro': 300}
+
+=== TEXTOS LIMPOS ===
+alterados sem necessidade: 0/100
+
+--- scripts/gerar_dataset.py (regeneracao do dataset) ---
+treino.pcap   : 6000 pacotes
+validacao.pcap: 1000 pacotes
+teste.pcap    : 2000 pacotes (1000 anômalos)
+Gerado em: /home/dontblame_onme/pibiti-dados/raw
+
+--- scripts/extrair_dataset.py (features e resumo) ---
+[*] A extrair métricas (features) de: /home/dontblame_onme/pibiti-dados/raw/treino.pcap...
+[+] Processamento concluído! 6000 pacotes vetorizados.
+[+] Dataset numericamente estruturado guardado em: /home/dontblame_onme/pibiti-dados/processed/treino_features.csv
+
+TREINO (6000 pacotes)
+  payload_len médio : 240 bytes
+  delta_time médio  : 0.1999 s
+  has_pii           : 7.8%
+  portas destino    : [(443, 2471), (80, 2015), (8080, 923), (53, 591)]
+[*] A extrair métricas (features) de: /home/dontblame_onme/pibiti-dados/raw/validacao.pcap...
+[+] Processamento concluído! 1000 pacotes vetorizados.
+[+] Dataset numericamente estruturado guardado em: /home/dontblame_onme/pibiti-dados/processed/validacao_features.csv
+
+VALIDACAO (1000 pacotes)
+  payload_len médio : 243 bytes
+  delta_time médio  : 0.2117 s
+  has_pii           : 6.0%
+  portas destino    : [(443, 393), (80, 346), (8080, 164), (53, 97)]
+[*] A extrair métricas (features) de: /home/dontblame_onme/pibiti-dados/raw/teste.pcap...
+[+] Processamento concluído! 2000 pacotes vetorizados.
+[+] Dataset numericamente estruturado guardado em: /home/dontblame_onme/pibiti-dados/processed/teste_features.csv
+
+TESTE - normais (1000 pacotes)
+  payload_len médio : 235 bytes
+  delta_time médio  : 0.1926 s
+  has_pii           : 7.9%
+  portas destino    : [(443, 377), (80, 348), (8080, 176), (53, 99)]
+
+TESTE - anômalos (1000 pacotes)
+  payload_len médio : 1204 bytes
+  delta_time médio  : 0.0027 s
+  has_pii           : 72.0%
+  portas destino    : [(1337, 212), (6667, 210), (8081, 202), (4444, 189), (9001, 187)]
+
+--- SHA-256 do dataset apos a regeneracao ---
+683778cbbbd91195e0d44c7a346d8b4ca2abed8976fee762b684bed2a3da699b  raw/teste.pcap
+801b8ba4a778496142399adee978382df7a4c73a1aae070bfe36fa5c5d99cb5f  raw/treino.pcap
+2c8dc5a5c814ce884f3703c19a883c906a54673574e4d37d33f24a699426e735  raw/validacao.pcap
+88fabfc01dc7eb50bbf074642687bece450e6b58100faf5bc4a5a7ffbbfc5c84  raw/teste_rotulos.csv
+170934a973d83538669a2056a2a45da82c5956c7d9ad9c80f5f7fdb18a0d066d  processed/teste_features.csv
+817afec33ea8de444b1ae87466ce4676ebcd4c9f510a47be2c28ac2e55281265  processed/treino_features.csv
+8efcef44e899c0cef05e0de8bc2a11cac7af1b1295e6f741070a89301162ff6b  processed/validacao_features.csv
+REPRODUTIBILIDADE: dataset regenerado identico ao anterior
