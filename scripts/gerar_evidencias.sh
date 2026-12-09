@@ -16,11 +16,11 @@ run() { echo; echo "--- $1 ---"; shift; "$@" 2>&1 | grep -v -E "$FILTRO"; }
 echo "=== EVIDENCIA DE VALIDACAO DO MASCARAMENTO E DO DATASET ==="
 echo "Data/hora : $(date '+%Y-%m-%d %H:%M:%S %Z')"
 echo "Commit    : $(git rev-parse HEAD)"
-ALT=$(git status --short | grep -v "docs/evidencias")
+ALT=$(git status --short --untracked-files=all | grep -v " docs/evidencias/")
 echo "Alteracoes nao comitadas: ${ALT:-nenhuma}"
 echo "Python    : $(python --version 2>&1)"
 echo "Pacotes   :"
-pip freeze 2>/dev/null | grep -i -E "^(faker|scapy|transformers|torch|numpy)==" | sed 's/^/   /'
+python -m pip freeze 2>/dev/null | grep -i -E "^(faker|scapy|transformers|torch|numpy)==" | sed 's/^/   /'
 echo "Modelo NER: liaad/NER_harem_bert-base-portuguese-cased (aggregation_strategy=simple)"
 echo "Sementes  : Faker.seed e random.seed fixas nos scripts de scripts/ e tests/"
 
