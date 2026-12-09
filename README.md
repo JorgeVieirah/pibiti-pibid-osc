@@ -5,7 +5,7 @@
 
 Protótipo de baixo custo, construído só com ferramentas open source, para ajudar **Organizações da Sociedade Civil (OSCs) de Manaus** a proteger os dados sensíveis que tratam, em conformidade com a **LGPD**.
 
-🚧 **Status:** em desenvolvimento (fase atual: modelagem do Autoencoder).
+**Status:** em desenvolvimento (fase atual: modelagem do Autoencoder).
 
 ---
 
