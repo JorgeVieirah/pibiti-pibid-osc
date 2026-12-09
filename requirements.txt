@@ -11,3 +11,5 @@ datasets
 spacy
 jupyterlab
 notebook
+
+faker
