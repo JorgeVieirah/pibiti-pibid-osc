@@ -1,0 +1,4 @@
+metodo,precisao,recall,f1,auc
+autoencoder,0.9794,1.0,0.9896,1.0
+isolation,0.9726,0.319,0.4804,0.9306
+svm,0.9033,1.0,0.9492,1.0
